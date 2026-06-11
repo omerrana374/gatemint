@@ -14,8 +14,8 @@ import (
 	"time"
 
 	"github.com/google/uuid"
-	"github.com/orenda/auth-service/internal/domain"
-	"github.com/orenda/auth-service/pkg/token"
+	"github.com/omerrana374/gatemint/internal/domain"
+	"github.com/omerrana374/gatemint/pkg/token"
 	"gorm.io/driver/postgres"
 	"gorm.io/gorm"
 )

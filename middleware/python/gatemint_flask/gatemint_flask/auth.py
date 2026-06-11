@@ -1,6 +1,7 @@
+from flask import Flask
 from .client import TaleebabadAuthClient
 from .hooks import HookRegistry
-from .middleware import TaleebabadMiddleware
+from .extension import TaleebabadFlaskExtension
 from .models import AuthConfig
 
 
@@ -28,33 +29,27 @@ class TaleebabadAuth:
             auth_service_url, client_id, client_secret, timeout
         )
         self.hooks = HookRegistry()
-        self.middleware = None
+        self.extension = None
 
     def register_hook(self, name: str, callback):
         self.hooks.register(name, callback)
         return self
 
-    def get_middleware(self):
-        if self.middleware is None:
-            self.middleware = lambda get_response: TaleebabadMiddleware(
-                get_response,
-                self.client,
-                self.hooks,
-                self.config.token_source,
-            )
-        return self.middleware
+    def init_app(self, app: Flask):
+        self.extension = TaleebabadFlaskExtension(app, self)
+        return self
 
-    def logout(self, request, token: str = None):
+    def logout(self, token: str = None):
+        from flask import session
+
         if token is None:
-            # Try to get token from session
-            if hasattr(request, 'session'):
-                token = request.session.get('taleemabad_token')
+            token = session.get('gatemint_token')
 
         if token:
             self.client.logout(token)
 
         # Clear session
-        if hasattr(request, 'session') and 'taleemabad_token' in request.session:
-            del request.session['taleemabad_token']
+        if 'gatemint_token' in session:
+            del session['gatemint_token']
 
         return {"message": "logged out"}

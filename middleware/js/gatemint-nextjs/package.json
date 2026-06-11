@@ -1,7 +1,7 @@
 {
-  "name": "taleemabad-auth-nextjs",
+  "name": "gatemint-nextjs",
   "version": "1.0.0",
-  "description": "Taleemabad auth middleware for Next.js 16+ (App Router, TypeScript)",
+  "description": "Gatemint auth middleware for Next.js 16+ (App Router, TypeScript)",
   "license": "MIT",
   "type": "module",
   "exports": {
@@ -33,7 +33,7 @@
     "auth",
     "nextjs",
     "middleware",
-    "taleemabad",
+    "gatemint",
     "authentication",
     "typescript"
   ]

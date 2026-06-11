@@ -10,7 +10,7 @@ import (
 	"strings"
 
 	"github.com/google/uuid"
-	"github.com/orenda/auth-service/internal/domain"
+	"github.com/omerrana374/gatemint/internal/domain"
 )
 
 type HostedAuthHandler struct {
@@ -237,7 +237,7 @@ func (h *HostedAuthHandler) ProcessSignup(w http.ResponseWriter, r *http.Request
 		MobileNumber: phone,
 		Email:        email,
 		Password:     password,
-		RoleID:       nil, // Client owns role assignment, not Taleemabad
+		RoleID:       nil, // Client owns role assignment, not Gatemint
 		IsActive:     true,
 		IsStaff:      false,
 		ConsentGiven: true,

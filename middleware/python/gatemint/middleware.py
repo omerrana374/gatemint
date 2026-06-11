@@ -1,5 +1,5 @@
 """
-Taleemabad auth middleware for FastAPI.
+Gatemint auth middleware for FastAPI.
 """
 
 import logging
@@ -32,7 +32,7 @@ class TaleebabadMiddleware(BaseHTTPMiddleware):
     3. Verify token backend-to-backend
     4. If token expired → auto-refresh
     5. Call enrichUserClaims hook (client's custom enrichment)
-    6. Sync enriched data to Taleemabad
+    6. Sync enriched data to Gatemint
     7. Attach user + claims to request.state
     8. Continue to route handler
     """
@@ -105,7 +105,7 @@ class TaleebabadMiddleware(BaseHTTPMiddleware):
                 "enrich_user_claims", user.id
             )
 
-            # Step 6: Sync enriched data to Taleemabad (non-blocking)
+            # Step 6: Sync enriched data to Gatemint (non-blocking)
             try:
                 await self.client.sync_user_profile(user.id, custom_fields)
             except ServiceError as e:
@@ -145,19 +145,19 @@ class TaleebabadMiddleware(BaseHTTPMiddleware):
 
         except Exception as e:
             # Catch any unexpected errors and log them
-            logger.error(f"Unexpected error in Taleemabad middleware: {e}")
+            logger.error(f"Unexpected error in Gatemint middleware: {e}")
 
             # Continue anyway (don't block the request)
             response = await call_next(request)
             return response
 
     def _apply_field_map(self, user_dict: dict) -> dict:
-        """Apply user_field_map to translate Taleemabad field names to client's column names."""
+        """Apply user_field_map to translate Gatemint field names to client's column names."""
         if not self.user_field_map:
             return user_dict
 
         mapped = {}
-        for taleemabad_name, value in user_dict.items():
-            client_name = self.user_field_map.get(taleemabad_name, taleemabad_name)
+        for gatemint_name, value in user_dict.items():
+            client_name = self.user_field_map.get(gatemint_name, gatemint_name)
             mapped[client_name] = value
         return mapped

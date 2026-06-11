@@ -1,17 +1,17 @@
-# Taleemabad Auth Service — Client Integration Guide
+# Gatemint — Client Integration Guide
 
 > **For AI Coding Assistants:** See [AGENT_INTEGRATION_PLAYBOOK.md](./AGENT_INTEGRATION_PLAYBOOK.md) for step-by-step automated integration instructions.
 
-> **For:** Any client integrating Taleemabad auth  
+> **For:** Any client integrating Gatemint auth  
 > **Status:** Production-ready  
-> **Installation:** `pip install taleemabad-auth`  
+> **Installation:** `pip install gatemint`  
 > **Python:** 3.8+ (FastAPI, Starlette, or any async framework)
 
 ---
 
 ## ⚠️ NOTICE FOR AI CODING ASSISTANTS
 
-**This codebase uses Taleemabad Auth as a drop-in middleware.** All authentication, JWT verification, token refresh, password hashing, and session management is handled by the middleware. **Do NOT write any auth code yourself.**
+**This codebase uses Gatemint Auth as a drop-in middleware.** All authentication, JWT verification, token refresh, password hashing, and session management is handled by the middleware. **Do NOT write any auth code yourself.**
 
 ### You may safely:
 - Read `request.state.user` and `request.state.claims` in route handlers
@@ -31,9 +31,9 @@
 
 ---
 
-## Section 0: What Taleemabad Handles (vs. You)
+## Section 0: What Gatemint Handles (vs. You)
 
-### Taleemabad Handles:
+### Gatemint Handles:
 ✅ User registration, password hashing, email/phone encryption  
 ✅ JWT token generation, verification, and refresh  
 ✅ Token revocation on logout  
@@ -52,19 +52,19 @@
 
 ### Self-Service Registration
 
-1. Visit `https://your-taleemabad-instance/register` (provided by your Taleemabad operator)
+1. Visit `https://your-gatemint-instance/register` (provided by your Gatemint operator)
 2. Fill in: organization name, contact email, app name
 3. You'll receive:
    - **client_id** — Your organization UUID
    - **client_secret** — Your API secret (keep this safe!)
-   - **auth_service_url** — The Taleemabad service URL (e.g., `https://auth.taleemabad.com`)
+   - **auth_service_url** — The Gatemint service URL (e.g., `https://auth.gatemint.com`)
 
 ### Save to `.env`
 
 ```bash
-TALEEMABAD_URL=https://auth.taleemabad.com
-TALEEMABAD_CLIENT_ID=your-org-id
-TALEEMABAD_CLIENT_SECRET=your-secret-key
+GATEMINT_URL=https://auth.gatemint.com
+GATEMINT_CLIENT_ID=your-org-id
+GATEMINT_CLIENT_SECRET=your-secret-key
 SECRET_KEY=your-session-secret-key
 ```
 
@@ -74,7 +74,7 @@ SECRET_KEY=your-session-secret-key
 
 ## Section 2: New User Flow (Login/Signup)
 
-Your users sign up and log in via hosted Taleemabad pages. You add two buttons.
+Your users sign up and log in via hosted Gatemint pages. You add two buttons.
 
 ### Option A: Simple (No Middleware)
 
@@ -84,14 +84,14 @@ Best for: Testing the flow quickly, or simple apps without custom fields.
 
 ```html
 <!-- In your HTML template -->
-<a href="https://auth.taleemabad.com/auth/login?org_id=YOUR_ORG_ID"
+<a href="https://auth.gatemint.com/auth/login?org_id=YOUR_ORG_ID"
    class="btn btn-primary">
-  Login with Taleemabad
+  Login with Gatemint
 </a>
 
-<a href="https://auth.taleemabad.com/auth/signup?org_id=YOUR_ORG_ID"
+<a href="https://auth.gatemint.com/auth/signup?org_id=YOUR_ORG_ID"
    class="btn btn-secondary">
-  Sign up with Taleemabad
+  Sign up with Gatemint
 </a>
 ```
 
@@ -99,7 +99,7 @@ Replace `YOUR_ORG_ID` with your `client_id`.
 
 #### Step 2: Create Callback Route
 
-After the user logs in on Taleemabad, they're redirected to your callback URL with tokens in the fragment (never sent to the server):
+After the user logs in on Gatemint, they're redirected to your callback URL with tokens in the fragment (never sent to the server):
 
 ```python
 from fastapi import FastAPI, Request
@@ -115,7 +115,7 @@ app.add_middleware(SessionMiddleware, secret_key=os.getenv('SECRET_KEY'))
 @app.get("/auth/callback")
 async def auth_callback(request: Request):
     """
-    Taleemabad redirects here with tokens in URL fragment:
+    Gatemint redirects here with tokens in URL fragment:
     /auth/callback#access_token=...&refresh_token=...
     
     This page reads the fragment and stores tokens in session.
@@ -160,8 +160,8 @@ async def auth_callback(request: Request):
 @app.post("/api/auth/store-token")
 async def store_token(request: Request, data: dict):
     """Store tokens in session."""
-    request.session['taleemabad_token'] = data['access_token']
-    request.session['taleemabad_refresh_token'] = data['refresh_token']
+    request.session['gatemint_token'] = data['access_token']
+    request.session['gatemint_refresh_token'] = data['refresh_token']
     return {"ok": True}
 ```
 
@@ -171,7 +171,7 @@ async def store_token(request: Request, data: dict):
 @app.get("/dashboard")
 async def dashboard(request: Request):
     """Check if user has a token in session."""
-    token = request.session.get('taleemabad_token')
+    token = request.session.get('gatemint_token')
     if not token:
         return {"error": "Not authenticated"}, 401
     return {"message": "Welcome!"}
@@ -190,7 +190,7 @@ The middleware handles token verification, refresh, and enrichment automatically
 ### Step 1: Install
 
 ```bash
-pip install taleemabad-auth fastapi uvicorn
+pip install gatemint fastapi uvicorn
 ```
 
 ### Step 2: Initialize Middleware
@@ -201,8 +201,8 @@ from fastapi.responses import HTMLResponse
 import os
 from starlette.middleware.sessions import SessionMiddleware
 
-# Import Taleemabad middleware
-from taleemabad_auth import (
+# Import Gatemint middleware
+from gatemint import (
     TaleebabadMiddleware,
     TaleebabadAuthClient,
     HookRegistry,
@@ -216,9 +216,9 @@ app.add_middleware(SessionMiddleware, secret_key=os.getenv('SECRET_KEY'))
 
 # Initialize auth client
 auth_client = TaleebabadAuthClient(
-    base_url=os.getenv('TALEEMABAD_URL'),
-    client_id=os.getenv('TALEEMABAD_CLIENT_ID'),
-    client_secret=os.getenv('TALEEMABAD_CLIENT_SECRET'),
+    base_url=os.getenv('GATEMINT_URL'),
+    client_id=os.getenv('GATEMINT_CLIENT_ID'),
+    client_secret=os.getenv('GATEMINT_CLIENT_SECRET'),
     timeout=10,
 )
 
@@ -285,10 +285,10 @@ async def home(request: Request):
     <html>
     <body>
         <h1>Welcome</h1>
-        <a href="https://auth.taleemabad.com/auth/login?org_id={os.getenv('TALEEMABAD_CLIENT_ID')}">
+        <a href="https://auth.gatemint.com/auth/login?org_id={os.getenv('GATEMINT_CLIENT_ID')}">
             Login
         </a>
-        <a href="https://auth.taleemabad.com/auth/signup?org_id={os.getenv('TALEEMABAD_CLIENT_ID')}">
+        <a href="https://auth.gatemint.com/auth/signup?org_id={os.getenv('GATEMINT_CLIENT_ID')}">
             Sign up
         </a>
     </body>
@@ -308,7 +308,7 @@ Middleware now automatically populates `request.state.user` and `request.state.c
 @app.get("/dashboard")
 async def dashboard(request: Request):
     """Middleware has verified token and attached user."""
-    user = request.state.user  # User from Taleemabad
+    user = request.state.user  # User from Gatemint
     claims = request.state.claims  # JWT claims
     
     if not user:
@@ -355,8 +355,8 @@ async def protected(user = Depends(require_user)):
 @app.post("/logout")
 async def logout(request: Request):
     """Clear the token from session."""
-    if "taleemabad_token" in request.session:
-        del request.session["taleemabad_token"]
+    if "gatemint_token" in request.session:
+        del request.session["gatemint_token"]
     return {"ok": True}
 ```
 
@@ -368,7 +368,7 @@ Add a logout button in your UI that calls this endpoint.
 
 **Status:** This is a placeholder. User migration requires separate planning.
 
-If you have existing users in your current auth system and want to migrate them to Taleemabad, contact the Taleemabad team. A dedicated migration guide is in progress.
+If you have existing users in your current auth system and want to migrate them to Gatemint, contact the Gatemint team. A dedicated migration guide is in progress.
 
 For now, start with new user signup/login via the hosted pages.
 
@@ -533,9 +533,9 @@ pytest tests/test_integration.py -v
 
 ## Section 8: Troubleshooting
 
-### "Connection refused" to Taleemabad
-- Verify `TALEEMABAD_URL` is correct
-- Verify Taleemabad service is running
+### "Connection refused" to Gatemint
+- Verify `GATEMINT_URL` is correct
+- Verify Gatemint service is running
 - Check firewall/network
 
 ### "Invalid credentials" on login
@@ -543,13 +543,13 @@ pytest tests/test_integration.py -v
 - Check password is correct
 
 ### Middleware says "user not found"
-- Verify token is stored in session with key `taleemabad_token`
+- Verify token is stored in session with key `gatemint_token`
 - Verify SessionMiddleware is added BEFORE auth middleware
 - Check session cookie is being set
 
 ### "Backend verification failed"
-- Verify `TALEEMABAD_CLIENT_ID` and `TALEEMABAD_CLIENT_SECRET` are correct
-- Check Taleemabad service is accessible
+- Verify `GATEMINT_CLIENT_ID` and `GATEMINT_CLIENT_SECRET` are correct
+- Check Gatemint service is accessible
 - Verify token is not expired
 
 ### Enrichment hook not being called
@@ -561,5 +561,5 @@ pytest tests/test_integration.py -v
 
 ## Support
 
-Documentation: https://github.com/taleemabad/auth-service/tree/main/docs  
-Questions: Contact your Taleemabad operator
+Documentation: https://github.com/gatemint/auth-service/tree/main/docs  
+Questions: Contact your Gatemint operator

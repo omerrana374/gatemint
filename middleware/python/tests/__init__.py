@@ -1,1 +1,1 @@
-"""Test suite for Taleemabad auth middleware."""
+"""Test suite for Gatemint auth middleware."""

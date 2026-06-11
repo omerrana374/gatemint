@@ -5,7 +5,7 @@ import (
 	"errors"
 	"net/http"
 
-	"github.com/orenda/auth-service/internal/domain"
+	"github.com/omerrana374/gatemint/internal/domain"
 )
 
 type OrgHandler struct {

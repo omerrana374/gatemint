@@ -1,21 +1,12 @@
-# Taleemabad Auth Service
+# Gatemint
 
-> **Are you a client team integrating with this service?**
->
-> You do not need to clone this repo, build this project, run any scripts, or generate any keys. This service is already deployed and running.
->
-> **For all client teams:** Read **[docs/CLIENT_INTEGRATION_GUIDE.md](docs/CLIENT_INTEGRATION_GUIDE.md)** for step-by-step setup (FastAPI + Python). This is the canonical integration guide.
-> 
-> 1. `pip install taleemabad-auth`
-> 2. Follow the guide from Section 0 to Section 8
-> 3. Run the 4 required integration tests
-> 4. Contact the Auth Service team if you need credentials or have questions
->
-> Everything else in this repo (Dockerfile, docker-compose.yml, scripts/, .env.example) is for the team that maintains and deploys the auth service. It is not relevant to your integration.
+A self-hostable, multi-tenant authentication service written in Go. Gatemint handles
+identity, JWT issuance, password reset, brute-force protection, RBAC, and PII encryption,
+so applications can offload authentication instead of rebuilding it. A self-hosted
+alternative to Auth0 / Keycloak.
 
----
-
-A multi-tenant authentication service built for the Taleemabad platform. Handles identity, tokens, password reset, brute-force protection, and PII encryption across multiple client organizations. A self-hosted alternative to Auth0 / Keycloak.
+Client applications integrate through thin middleware packages (FastAPI, Flask, Django,
+Next.js) and never implement token verification, hashing, or refresh logic themselves.
 
 ---
 
@@ -29,43 +20,41 @@ A multi-tenant authentication service built for the Taleemabad platform. Handles
 - **Password reset** — time-limited token via AWS SES email
 - **Audit log** — every login, logout, and user change recorded
 - **Multi-tenant** — each organization gets its own scoped roles and users
-- **Bulk import API** — migrate existing users without password resets
+- **Bulk import API** — migrate existing users without forcing password resets
+- **Client middleware** — drop-in packages for FastAPI, Flask, Django, and Next.js
 
 ---
 
 ## Project Structure
 
 ```
-auth-service/
+gatemint/
 ├── cmd/server/         # main entry point
 ├── internal/
 │   ├── config/         # env var loading
 │   ├── domain/         # entities, interfaces, DTOs
 │   ├── handler/        # HTTP handlers
-│   ├── middleware/      # JWT auth, rate limiting, role checks
+│   ├── middleware/     # JWT auth, rate limiting, role checks
 │   ├── repository/     # GORM DB implementations
 │   └── service/        # business logic
-├── middleware/
-│   └── python/         # Python FastAPI middleware package (taleemabad-auth)
-│       ├── taleemabad_auth/      # main package
-│       ├── tests/                # test suite (38 tests)
-│       ├── pyproject.toml        # pip package config
-│       └── README.md             # client integration quickstart
 ├── pkg/
-│   ├── crypto/         # AES-256-GCM PII encryptor
+│   ├── crypto/         # AES-256-GCM PII encryptor + bcrypt
 │   ├── email/          # AWS SES sender
 │   ├── phone/          # phone number normalization
 │   └── token/          # RS256 JWT service
-├── scripts/
-│   ├── gen_keys.sh     # generates RSA key pair
-│   ├── setup_dars_render.py    # setup Dars org in Render database
-│   ├── setup_render_database.sql # SQL for Render database setup
-│   ├── migrate/        # Go migration tool (Neon DB → auth service)
-│   └── migrate-to-auth.js  # JS migration tool (for client Replit apps)
-├── web/admin/          # admin console (static HTML)
-├── docs/
-│   ├── CLIENT_INTEGRATION_GUIDE.md  # canonical client integration guide (all sections)
-│   └── V2_MIDDLEWARE_ARCHITECTURE.md  # source-of-truth middleware design (locked)
+├── middleware/
+│   ├── python/         # client middleware packages
+│   │   ├── gatemint/         # FastAPI
+│   │   ├── gatemint_flask/   # Flask
+│   │   └── gatemint_django/  # Django
+│   └── js/
+│       └── gatemint-nextjs/  # Next.js
+├── web/
+│   ├── admin/          # admin console (static HTML)
+│   └── hosted/         # hosted login/signup pages
+├── docs/               # architecture + client integration guide
+├── scripts/            # key generation, migration helpers
+├── Dockerfile
 ├── docker-compose.yml  # local PostgreSQL
 └── .env.example        # environment variable reference
 ```
@@ -86,7 +75,7 @@ docker-compose up -d
 bash scripts/gen_keys.sh
 ```
 
-This creates `keys/private.pem` and `keys/public.pem`. These are gitignored — never commit the private key.
+This creates `keys/private.pem` and `keys/public.pem`. Both are gitignored — never commit the private key.
 
 ### 3. Configure environment
 
@@ -96,7 +85,7 @@ cp .env.example .env
 
 Edit `.env` and set at minimum:
 - `DATABASE_DSN` — your Postgres connection string
-- `PII_ENCRYPTION_KEY` — exactly 32 characters (see `.env.example` for how to generate)
+- `PII_ENCRYPTION_KEY` — 32-byte key (see `.env.example` for how to generate)
 - `PLATFORM_ADMIN_PASSWORD` — change from the default
 
 ### 4. Run
@@ -105,7 +94,7 @@ Edit `.env` and set at minimum:
 go run ./cmd/server
 ```
 
-The server starts on port `8080` (configurable via `SERVER_PORT`).  
+The server starts on port `8080` (configurable via `SERVER_PORT`).
 Admin console: `http://localhost:8080/admin`
 
 ---
@@ -131,7 +120,8 @@ See [`.env.example`](.env.example) for the full list with descriptions. Key vari
 
 ## Database Migrations
 
-Migrations run automatically on startup via GORM AutoMigrate — no manual SQL required. To run against a fresh database, just start the server.
+Schema migrations run automatically on startup via GORM AutoMigrate — no manual SQL required.
+To run against a fresh database, just start the server.
 
 ---
 
@@ -169,66 +159,46 @@ Migrations run automatically on startup via GORM AutoMigrate — no manual SQL r
 
 ---
 
-## Migrating an Existing Client
+## Client Integration
 
-Two tools are provided depending on where the client's data lives:
+Applications integrate through a middleware package for their framework. The middleware
+verifies tokens, enriches the request with the authenticated user, and exposes helpers
+for protecting routes — no auth logic in the client app.
 
-**Go tool** (direct DB access — used for Moawin Foundation migration):
 ```bash
-go run ./scripts/migrate \
-  -src  "postgres://user:pass@host/db?sslmode=require" \
-  -api  "http://localhost:8080" \
-  -token "<platform-admin-jwt>"
+pip install gatemint        # FastAPI
+pip install gatemint-flask  # Flask
+pip install gatemint-django # Django
+npm install gatemint-nextjs # Next.js
 ```
 
-**JavaScript tool** (for clients running on Replit/Node.js with no direct DB access):  
-See [`scripts/migrate-to-auth.js`](scripts/migrate-to-auth.js) — runs inside the client's environment using their existing `DATABASE_URL` secret.
+See [`docs/CLIENT_INTEGRATION_GUIDE.md`](docs/CLIENT_INTEGRATION_GUIDE.md) for full setup,
+protected routes, role/permission checks, logout, and troubleshooting.
 
 ---
 
 ## Deployment
 
-The service is fully Dockerized. Short version:
+The service is fully Dockerized:
+
 ```bash
 bash scripts/gen_keys.sh   # generate RSA keys (once)
 cp .env.example .env       # fill in secrets
-docker compose up -d       # start postgres + auth service
+docker compose up -d       # start postgres + gatemint
 curl localhost:8080/health # verify
 ```
 
-> **Never commit `.env` or `keys/private.pem` to the repository.** Both are in `.gitignore`.
-
----
-
-## Client Integration
-
-**For all clients integrating Taleemabad Auth:**
-
-Read **[docs/CLIENT_INTEGRATION_GUIDE.md](docs/CLIENT_INTEGRATION_GUIDE.md)** — One canonical guide covering:
-
-- **Section 0:** What Taleemabad handles vs. what you handle
-- **Section 1:** Get your credentials (client self-registration)
-- **Section 2:** New user flow (login/signup via hosted pages)
-- **Section 3:** Full middleware setup (recommended for production)
-- **Section 4:** Protected routes with role/permission checks
-- **Section 5:** Logout
-- **Section 6:** Existing user migration (separate planning — placeholder for now)
-- **Section 7:** Required integration tests (4 tests that catch common mistakes)
-- **Section 8:** Troubleshooting
-
-**Installation:**
-```bash
-pip install taleemabad-auth
-```
-
-Then follow the guide from top to bottom.
+> **Never commit `.env` or `keys/private.pem`.** Both are in `.gitignore`.
 
 ---
 
 ## Admin Console
 
-A lightweight admin UI is served at `/admin`. It lets you:
-- View all organizations and their users
-- Log in as the platform superadmin
+A lightweight admin UI is served at `/admin` (plain HTML, no build step). It lets you
+view organizations and their users, and log in as the platform superadmin.
 
-No build step required — it is plain HTML served directly by the Go server.
+---
+
+## License
+
+MIT — see [LICENSE](LICENSE).

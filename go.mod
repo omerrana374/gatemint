@@ -1,4 +1,4 @@
-module github.com/orenda/auth-service
+module github.com/omerrana374/gatemint
 
 go 1.25.0
 

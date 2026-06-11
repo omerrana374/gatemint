@@ -13,7 +13,7 @@ type Organization struct {
 	LogoURL      string
 	IsActive     bool           `gorm:"default:true"`
 	ClientSecret *string        `gorm:"type:text;unique"` // HTTP Basic Auth credential for POST /api/verify-token (nullable until generated)
-	CallbackURL  string         `gorm:"type:text"`        // Where to redirect after Login/Signup with Taleemabad
+	CallbackURL  string         `gorm:"type:text"`        // Where to redirect after Login/Signup with Gatemint
 	Metadata     JSONMap        `gorm:"type:jsonb;default:'{}'"`
 	CreatedAt    time.Time
 	UpdatedAt    time.Time

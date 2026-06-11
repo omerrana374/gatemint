@@ -33,7 +33,7 @@ build/
 venv/
 
 # Deployment-specific ops scripts (contain live infra creds — never publish)
-scripts/setup_dars_render.py
+scripts/setup_*_render.py
 scripts/setup_render_database.sql
 
 # Internal build/scaffolding docs — not part of the public project

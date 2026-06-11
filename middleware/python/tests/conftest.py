@@ -1,12 +1,12 @@
 """
-Pytest configuration and fixtures for Taleemabad auth tests.
+Pytest configuration and fixtures for Gatemint auth tests.
 """
 
 import pytest
 from unittest.mock import AsyncMock, MagicMock
 from fastapi import FastAPI, Depends
 from starlette.testclient import TestClient
-from taleemabad_auth import (
+from gatemint import (
     TaleebabadAuth,
     require_user,
     TaleebabadAuthClient,
@@ -31,7 +31,7 @@ def auth_config():
 
 @pytest.fixture
 def mock_client(auth_config):
-    """Mock Taleemabad auth client."""
+    """Mock Gatemint auth client."""
     client = AsyncMock(spec=TaleebabadAuthClient)
     client.config = auth_config
     return client
@@ -76,7 +76,7 @@ def token_pair_response():
 
 @pytest.fixture
 def test_app(mock_client):
-    """Test FastAPI app with Taleemabad auth."""
+    """Test FastAPI app with Gatemint auth."""
     app = FastAPI()
 
     auth = TaleebabadAuth(

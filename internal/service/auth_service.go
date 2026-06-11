@@ -7,10 +7,10 @@ import (
 	"time"
 
 	"github.com/google/uuid"
-	"github.com/orenda/auth-service/internal/domain"
-	"github.com/orenda/auth-service/pkg/crypto"
-	"github.com/orenda/auth-service/pkg/email"
-	"github.com/orenda/auth-service/pkg/phone"
+	"github.com/omerrana374/gatemint/internal/domain"
+	"github.com/omerrana374/gatemint/pkg/crypto"
+	"github.com/omerrana374/gatemint/pkg/email"
+	"github.com/omerrana374/gatemint/pkg/phone"
 	"gorm.io/gorm"
 )
 

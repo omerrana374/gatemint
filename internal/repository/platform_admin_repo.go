@@ -3,7 +3,7 @@ package repository
 import (
 	"context"
 
-	"github.com/orenda/auth-service/internal/domain"
+	"github.com/omerrana374/gatemint/internal/domain"
 	"gorm.io/gorm"
 )
 

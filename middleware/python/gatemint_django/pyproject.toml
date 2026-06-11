@@ -3,14 +3,14 @@ requires = ["setuptools>=68.0", "wheel"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "taleemabad-auth-django"
+name = "gatemint-django"
 version = "1.0.0"
-description = "Taleemabad auth middleware for Django"
+description = "Gatemint auth middleware for Django"
 readme = "README.md"
 requires-python = ">=3.8"
 license = {text = "MIT"}
-authors = [{name = "Taleemabad", email = "support@taleemabad.com"}]
-keywords = ["auth", "django", "middleware", "taleemabad", "authentication"]
+authors = [{name = "Gatemint", email = "support@gatemint.com"}]
+keywords = ["auth", "django", "middleware", "gatemint", "authentication"]
 classifiers = [
     "Development Status :: 4 - Beta",
     "Environment :: Web Environment",
@@ -45,4 +45,4 @@ dev = [
 ]
 
 [tool.setuptools]
-packages = ["taleemabad_auth_django"]
+packages = ["gatemint_django"]

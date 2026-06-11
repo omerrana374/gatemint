@@ -55,11 +55,11 @@ class TaleebabadMiddleware(MiddlewareMixin):
                 print(f"on_user_verified hook failed: {str(e)}")
 
             # Attach user and claims to request
-            request.taleemabad_user = user
-            request.taleemabad_claims = claims
+            request.gatemint_user = user
+            request.gatemint_claims = claims
 
         except Exception as e:
-            print(f"Taleemabad middleware error: {str(e)}")
+            print(f"Gatemint middleware error: {str(e)}")
 
         return None
 
@@ -71,10 +71,10 @@ class TaleebabadMiddleware(MiddlewareMixin):
             return None
 
         if self.token_source == "cookie":
-            return request.COOKIES.get('taleemabad_token')
+            return request.COOKIES.get('gatemint_token')
 
         # Default to session
         if hasattr(request, 'session'):
-            return request.session.get('taleemabad_token')
+            return request.session.get('gatemint_token')
 
         return None

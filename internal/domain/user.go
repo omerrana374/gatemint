@@ -13,7 +13,7 @@ import (
 type User struct {
 	ID               uuid.UUID   `gorm:"type:uuid;primaryKey"`
 	OrganizationID   uuid.UUID   `gorm:"type:uuid;not null;index"`
-	RoleID           *uuid.UUID  `gorm:"type:uuid"` // Nullable — role assigned by organization, not Taleemabad
+	RoleID           *uuid.UUID  `gorm:"type:uuid"` // Nullable — role assigned by organization, not Gatemint
 	Username         *string     `gorm:"column:name;type:text"` // Maps to 'name' column in DB
 	Phone            *string    // AES-256-GCM encrypted ciphertext
 	PhoneToken       *string    `gorm:"index"` // HMAC search token for lookups

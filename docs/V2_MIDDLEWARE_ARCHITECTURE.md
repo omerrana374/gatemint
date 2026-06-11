@@ -1,4 +1,4 @@
-# Taleemabad V2 Middleware Architecture
+# Gatemint V2 Middleware Architecture
 
 ## Core Principle
 
@@ -33,8 +33,8 @@
 ## Architecture Overview
 
 ```
-Client Frontend              Client Backend                  Taleemabad Auth Service
-                         (Taleemabad Middleware)
+Client Frontend              Client Backend                  Gatemint
+                         (Gatemint Middleware)
      │                            │                                    │
      │ login with phone/email     │                                    │
      ├───────────────────────────→ │                                    │
@@ -86,7 +86,7 @@ Client Frontend              Client Backend                  Taleemabad Auth Ser
 ### 1. HTTP Client (`client.py`)
 ```python
 class TaleebabadAuthClient:
-    """Handles all HTTP communication with Taleemabad service"""
+    """Handles all HTTP communication with Gatemint service"""
     
     async def verify_token(self, token: str) -> dict:
         """POST /api/verify-token (backend-to-backend)"""
@@ -120,7 +120,7 @@ class TaleebabadMiddleware:
         # 2. Verify token backend-to-backend (POST /api/verify-token)
         # 3. If expired, refresh automatically (POST /api/refresh)
         # 4. Call enrichUserClaims hook (client's custom logic)
-        # 5. Sync enriched data to Taleemabad (POST /api/sync-user-profile)
+        # 5. Sync enriched data to Gatemint (POST /api/sync-user-profile)
         # 6. Attach user + claims to request.state
         # 7. Continue to route handler
         # 8. Update response with new tokens (if refreshed)
@@ -132,7 +132,7 @@ class HookRegistry:
     """Allows client to register callbacks"""
     
     @register_hook("enrich_user_claims")
-    async def enrich_dars_user(user_id: str) -> dict:
+    async def enrich_acme_user(user_id: str) -> dict:
         """Client defines this — fetch custom fields from their DB"""
         # Fetch from THEIR database
         # Return: { role, permissions, org_id, ... }
@@ -171,7 +171,7 @@ class SchemaRegistry:
 
 ## Data Storage Strategy
 
-### Taleemabad Auth Service Database
+### Gatemint Database
 
 **users table:**
 ```sql
@@ -191,14 +191,14 @@ CREATE TABLE users (
 **custom_fields JSONB example:**
 ```json
 {
-  "dars": {
+  "acme": {
     "role": "teacher",
     "permissions": {
       "create_class": true,
       "grade_students": true,
       "view_reports": false
     },
-    "organization_id": "dars-org-uuid",
+    "organization_id": "acme-org-uuid",
     "custom_profile_field": "custom_value"
   },
   "another_client": {
@@ -225,9 +225,9 @@ CREATE TABLE refresh_tokens (
 
 **Whatever they already have** — middleware fetches from here.
 
-Example (Dars):
+Example (Acme):
 ```sql
--- Dars's users table (unchanged)
+-- Acme's users table (unchanged)
 CREATE TABLE users (
     id UUID PRIMARY KEY,
     username VARCHAR(255),
@@ -249,7 +249,7 @@ CREATE TABLE users (
 
 **Client code:**
 ```javascript
-// Frontend (Dars's own login form)
+// Frontend (Acme's own login form)
 const response = await fetch('http://localhost:8000/api/login', {
   method: 'POST',
   body: JSON.stringify({ phone: "+923001234567", password: "..." })
@@ -261,8 +261,8 @@ localStorage.setItem('access_token', access_token);
 
 **What happens:**
 1. Frontend sends phone + password to client's backend
-2. Client's backend sends to Taleemabad: `POST /api/login`
-3. Taleemabad returns: access_token + refresh_token
+2. Client's backend sends to Gatemint: `POST /api/login`
+3. Gatemint returns: access_token + refresh_token
 4. **Middleware intercepts response**
 5. Middleware stores refresh_token in HTTP-only cookie
 6. Client stores access_token in localStorage
@@ -272,7 +272,7 @@ localStorage.setItem('access_token', access_token);
 ```python
 @app.post("/api/login")
 async def login(request: Request, credentials: LoginRequest):
-    # Client just proxies to Taleemabad
+    # Client just proxies to Gatemint
     response = await auth.client.login(
         phone_or_email=credentials.phone_or_email,
         password=credentials.password
@@ -280,7 +280,7 @@ async def login(request: Request, credentials: LoginRequest):
     return response
 ```
 
-**Note:** Client's login endpoint is optional. They could call Taleemabad directly from frontend. But if they proxy through their backend, that's fine — middleware doesn't care.
+**Note:** Client's login endpoint is optional. They could call Gatemint directly from frontend. But if they proxy through their backend, that's fine — middleware doesn't care.
 
 ---
 
@@ -291,7 +291,7 @@ async def login(request: Request, credentials: LoginRequest):
 1. Frontend sends: GET /api/classes
    Headers: Authorization: Bearer eyJhbGci...
 
-2. Request hits Taleemabad Middleware (before route handler)
+2. Request hits Gatemint Middleware (before route handler)
    
    a. Extract token: eyJhbGci...
    
@@ -301,8 +301,8 @@ async def login(request: Request, credentials: LoginRequest):
       YES → go to refresh logic (step 3)
    
    c. Verify token backend-to-backend:
-      POST https://auth.taleemabad.com/api/verify-token
-      Authorization: Basic dars-org-uuid:client-secret
+      POST https://auth.gatemint.com/api/verify-token
+      Authorization: Basic acme-org-uuid:client-secret
       { "token": "eyJhbGci..." }
       
       Response:
@@ -311,7 +311,7 @@ async def login(request: Request, credentials: LoginRequest):
         "user": {
           "id": "user-123",
           "username": "ahmed",
-          "email": "ahmed@dars.com",
+          "email": "ahmed@acme.com",
           "phone": "+923001234567"
         },
         "expires_at": 1714003600
@@ -329,12 +329,12 @@ async def login(request: Request, credentials: LoginRequest):
           "create_class": true,
           "grade_students": true
         },
-        "organization_id": "dars-org-uuid"
+        "organization_id": "acme-org-uuid"
       }
    
-   f. Sync enriched data back to Taleemabad:
-      POST https://auth.taleemabad.com/api/sync-user-profile
-      Authorization: Basic dars-org-uuid:client-secret
+   f. Sync enriched data back to Gatemint:
+      POST https://auth.gatemint.com/api/sync-user-profile
+      Authorization: Basic acme-org-uuid:client-secret
       {
         "user_id": "user-123",
         "custom_fields": {
@@ -343,17 +343,17 @@ async def login(request: Request, credentials: LoginRequest):
             "create_class": true,
             "grade_students": true
           },
-          "organization_id": "dars-org-uuid"
+          "organization_id": "acme-org-uuid"
         }
       }
       
-      Taleemabad stores this in users.custom_fields['dars']
+      Gatemint stores this in users.custom_fields['acme']
    
    g. Attach to request context:
       request.state.user = {
         "id": "user-123",
         "username": "ahmed",
-        "email": "ahmed@dars.com",
+        "email": "ahmed@acme.com",
         "phone": "+923001234567"
       }
       
@@ -363,7 +363,7 @@ async def login(request: Request, credentials: LoginRequest):
           "create_class": true,
           "grade_students": true
         },
-        "organization_id": "dars-org-uuid"
+        "organization_id": "acme-org-uuid"
       }
 
 3. Route handler executes:
@@ -397,8 +397,8 @@ async def login(request: Request, credentials: LoginRequest):
 
 2. Extract refresh_token from HTTP-only cookie
 
-3. POST https://auth.taleemabad.com/api/refresh
-   Authorization: Basic dars-org-uuid:client-secret
+3. POST https://auth.gatemint.com/api/refresh
+   Authorization: Basic acme-org-uuid:client-secret
    { "refresh_token": "eyJyZWZ..." }
    
    Response:
@@ -432,16 +432,16 @@ async def logout(request: Request):
 ```python
 async def logout(self, request: Request):
     # 1. Extract refresh_token from HTTP-only cookie
-    refresh_token = request.cookies.get('taleemabad_refresh_token')
+    refresh_token = request.cookies.get('gatemint_refresh_token')
     
     # 2. Revoke on server:
-    #    POST https://auth.taleemabad.com/api/logout
+    #    POST https://auth.gatemint.com/api/logout
     #    { "refresh_token": "..." }
     await self.client.logout(refresh_token)
     
     # 3. Clear cookie
     response = JSONResponse({"status": "logged out"})
-    response.delete_cookie('taleemabad_refresh_token')
+    response.delete_cookie('gatemint_refresh_token')
     return response
 ```
 
@@ -462,8 +462,8 @@ Problem: Client could forge their own tokens
 
 **✅ V2 Approach (secure):**
 ```
-Only Taleemabad has private key
-Client calls Taleemabad to verify (backend-to-backend)
+Only Gatemint has private key
+Client calls Gatemint to verify (backend-to-backend)
 Client cannot forge tokens
 ```
 
@@ -473,8 +473,8 @@ Client cannot forge tokens
 
 ```
 Request:
-POST https://auth.taleemabad.com/api/verify-token
-Authorization: Basic dars-org-uuid:client-secret-key
+POST https://auth.gatemint.com/api/verify-token
+Authorization: Basic acme-org-uuid:client-secret-key
 Content-Type: application/json
 
 {
@@ -487,7 +487,7 @@ Response (valid):
   "user": {
     "id": "user-uuid",
     "username": "ahmed",
-    "email": "ahmed@dars.com",
+    "email": "ahmed@acme.com",
     "phone": "+923001234567"
   },
   "expires_at": 1714003600
@@ -505,7 +505,7 @@ Response (invalid):
 Authorization: Basic base64(client_id:client_secret)
 ```
 
-**On Taleemabad side:**
+**On Gatemint side:**
 ```python
 # In auth service
 @app.post("/api/verify-token")
@@ -556,7 +556,7 @@ async def verify_token(request: Request, payload: VerifyTokenRequest):
 ### Installation
 
 ```bash
-pip install taleemabad-auth
+pip install gatemint
 ```
 
 ### Configuration
@@ -564,14 +564,14 @@ pip install taleemabad-auth
 ```python
 # main.py (or app.py)
 from fastapi import FastAPI, Request
-from taleemabad_auth import TaleebabadAuth, require_user
+from gatemint import TaleebabadAuth, require_user
 
 app = FastAPI()
 
 # 1. Initialize middleware
 auth = TaleebabadAuth(
-    auth_service_url="https://auth.taleemabad.com",
-    client_id="dars-org-uuid",
+    auth_service_url="https://auth.gatemint.com",
+    client_id="acme-org-uuid",
     client_secret="your-secret-key",
     schema={
         "core_fields": ["username", "email", "phone"],
@@ -581,8 +581,8 @@ auth = TaleebabadAuth(
 
 # 2. Register enrichment hook (client's custom logic)
 @auth.register_hook("enrich_user_claims")
-async def enrich_dars_user(user_id: str) -> dict:
-    """Fetch custom fields from Dars's database"""
+async def enrich_acme_user(user_id: str) -> dict:
+    """Fetch custom fields from Acme's database"""
     user = await db.users.find_one({"id": user_id})
     return {
         "role": user.get("role"),
@@ -642,9 +642,9 @@ async def logout(request: Request):
 {
   "sub": "user-uuid",
   "username": "ahmed",
-  "email": "ahmed@dars.com",
+  "email": "ahmed@acme.com",
   "phone": "+923001234567",
-  "org_id": "dars-org-uuid",
+  "org_id": "acme-org-uuid",
   "iat": 1714000000,
   "exp": 1714003600
 }
@@ -672,7 +672,7 @@ async def handler(request: Request = Depends(require_user)):
     # {
     #   "id": "user-uuid",
     #   "username": "ahmed",
-    #   "email": "ahmed@dars.com",
+    #   "email": "ahmed@acme.com",
     #   "phone": "+923001234567"
     # }
     
@@ -683,7 +683,7 @@ async def handler(request: Request = Depends(require_user)):
     #     "create_class": true,
     #     "grade_students": true
     #   },
-    #   "organization_id": "dars-org-uuid",
+    #   "organization_id": "acme-org-uuid",
     #   "department": "Mathematics"
     # }
     
@@ -704,7 +704,7 @@ async def handler(request: Request = Depends(require_user)):
 
 1. **Install middleware**
    ```bash
-   pip install taleemabad-auth
+   pip install gatemint
    ```
 
 2. **Initialize in main file** (5 lines)
@@ -729,7 +729,7 @@ async def handler(request: Request = Depends(require_user)):
        return {"status": "logged out"}
    ```
 
-5. **Optional: Login endpoint** (proxy to Taleemabad)
+5. **Optional: Login endpoint** (proxy to Gatemint)
    ```python
    @app.post("/api/login")
    async def login(creds):
@@ -743,7 +743,7 @@ async def handler(request: Request = Depends(require_user)):
 ## Security Guarantees
 
 ✅ **No public key distributed** — eliminates token forgery
-✅ **Backend-to-backend verification** — only Taleemabad verifies signatures
+✅ **Backend-to-backend verification** — only Gatemint verifies signatures
 ✅ **Refresh token rotation** — each use invalidates old token
 ✅ **HTTP-only cookies** — refresh token can't be stolen by XSS
 ✅ **PII encrypted at rest** — phone/email encrypted in our database
@@ -773,7 +773,7 @@ async def handler(request: Request = Depends(require_user)):
    - Middleware handles the rest
 
 4. **Optional login endpoint**
-   - Client can proxy to Taleemabad
+   - Client can proxy to Gatemint
    - Or keep their own login logic
    - Middleware doesn't care
 
@@ -801,7 +801,7 @@ async def handler(request: Request = Depends(require_user)):
 
 ---
 
-## Implementation Checklist (for Taleemabad team)
+## Implementation Checklist (for Gatemint team)
 
 - [ ] Add `POST /api/verify-token` endpoint
 - [ ] Add `POST /api/sync-user-profile` endpoint
@@ -810,8 +810,8 @@ async def handler(request: Request = Depends(require_user)):
 - [ ] Add client_secret storage to organizations table
 - [ ] Implement HTTP Basic Auth validation
 - [ ] Implement token revocation check in verify_token
-- [ ] Build Python middleware package (`taleemabad-auth`)
-- [ ] Build JavaScript SDK (`@taleemabad/auth-sdk`) — optional but recommended
+- [ ] Build Python middleware package (`gatemint`)
+- [ ] Build JavaScript SDK (`@gatemint/auth-sdk`) — optional but recommended
 - [ ] Write comprehensive integration guides
 - [ ] Write schema registration guide
 - [ ] Write hook development guide
@@ -827,7 +827,7 @@ async def handler(request: Request = Depends(require_user)):
 - **Encryption** — AES-256-GCM for phone/email
 - **Consent management** — audit trail of all access/modifications
 - **Audit trails** — every login, logout, token refresh, user modification logged
-- **The security backbone** — middleware sits between client and network, validates every request, centralizes all auth decisions in one place (Taleemabad)
+- **The security backbone** — middleware sits between client and network, validates every request, centralizes all auth decisions in one place (Gatemint)
 
-Client never handles sensitive auth logic. All security decisions made by Taleemabad.
+Client never handles sensitive auth logic. All security decisions made by Gatemint.
 

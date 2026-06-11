@@ -8,7 +8,7 @@ import (
 	"strings"
 
 	"github.com/google/uuid"
-	"github.com/orenda/auth-service/internal/domain"
+	"github.com/omerrana374/gatemint/internal/domain"
 	"golang.org/x/crypto/bcrypt"
 )
 
@@ -111,7 +111,7 @@ func (h *V2Handler) VerifyToken(w http.ResponseWriter, r *http.Request) {
 }
 
 // POST /api/sync-user-profile
-// Sync enriched user data (custom fields) back to Taleemabad.
+// Sync enriched user data (custom fields) back to Gatemint.
 // Clients call this after enriching the user with custom fields.
 // Requires HTTP Basic Auth with client_id:client_secret
 func (h *V2Handler) SyncUserProfile(w http.ResponseWriter, r *http.Request) {

@@ -1,16 +1,16 @@
 """
-Taleemabad Auth — Zero-auth middleware for FastAPI applications.
+Gatemint Auth — Zero-auth middleware for FastAPI applications.
 
 Client integration (in your FastAPI app):
 
     from fastapi import FastAPI, Depends
-    from taleemabad_auth import TaleebabadAuth, require_user
+    from gatemint import TaleebabadAuth, require_user
 
     app = FastAPI()
 
     # Initialize middleware
     auth = TaleebabadAuth(
-        auth_service_url="https://auth.taleemabad.com",
+        auth_service_url="https://auth.gatemint.com",
         client_id="your-org-uuid",
         client_secret="your-secret",
     )
@@ -91,7 +91,7 @@ __all__ = [
 
 class TaleebabadAuth:
     """
-    Main Taleemabad auth interface.
+    Main Gatemint auth interface.
 
     Client instantiates this once in their app, then uses it to:
     - Register hooks
@@ -110,15 +110,15 @@ class TaleebabadAuth:
         timeout: int = 10,
     ):
         """
-        Initialize Taleemabad auth.
+        Initialize Gatemint auth.
 
         Args:
-            auth_service_url: Base URL of Taleemabad auth service
-            client_id: Organization UUID (from Taleemabad team)
-            client_secret: Organization secret (from Taleemabad team)
+            auth_service_url: Base URL of Gatemint auth service
+            client_id: Organization UUID (from Gatemint team)
+            client_secret: Organization secret (from Gatemint team)
             token_source: Where to extract token from: "header" (default), "session", or "cookie"
             schema: Optional schema definition (for future validation)
-            user_field_map: Optional dict mapping Taleemabad field names to client column names
+            user_field_map: Optional dict mapping Gatemint field names to client column names
                 Example: {"id": "user_id", "username": "user_name", "email": "email_id"}
             timeout: HTTP request timeout in seconds
 
@@ -128,14 +128,14 @@ class TaleebabadAuth:
         # Validate credentials are not empty
         if not client_id or not str(client_id).strip():
             raise ValueError(
-                "TALEEMABAD_CLIENT_ID is empty or not set. "
-                "Did you forget to create .env or populate it with credentials from Taleemabad? "
+                "GATEMINT_CLIENT_ID is empty or not set. "
+                "Did you forget to create .env or populate it with credentials from Gatemint? "
                 "See docs/CLIENT_INTEGRATION_GUIDE_V2.md for setup instructions."
             )
         if not client_secret or not str(client_secret).strip():
             raise ValueError(
-                "TALEEMABAD_CLIENT_SECRET is empty or not set. "
-                "Did you forget to create .env or populate it with credentials from Taleemabad? "
+                "GATEMINT_CLIENT_SECRET is empty or not set. "
+                "Did you forget to create .env or populate it with credentials from Gatemint? "
                 "See docs/CLIENT_INTEGRATION_GUIDE_V2.md for setup instructions."
             )
 
@@ -195,7 +195,7 @@ class TaleebabadAuth:
                 pass
 
         response = JSONResponse({"message": "logged out"})
-        response.delete_cookie("taleemabad_refresh_token", path="/", httponly=True, samesite="Lax")
+        response.delete_cookie("gatemint_refresh_token", path="/", httponly=True, samesite="Lax")
         return response
 
     async def close(self):

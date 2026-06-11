@@ -5,7 +5,7 @@ Tests for TaleebabadAuthClient.
 import pytest
 from unittest.mock import AsyncMock, patch
 from httpx import RequestError
-from taleemabad_auth import (
+from gatemint import (
     TaleebabadAuthClient,
     VerifyTokenResponse,
     SyncUserProfileResponse,

@@ -3,7 +3,7 @@ package service
 import (
 	"time"
 
-	"github.com/orenda/auth-service/internal/domain"
+	"github.com/omerrana374/gatemint/internal/domain"
 )
 
 // buildUserResponse converts a User (with preloaded Role + Organization) into the

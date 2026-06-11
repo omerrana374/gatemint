@@ -30,7 +30,7 @@ export function createMiddleware(auth: TaleebabadAuth) {
         user.id
       );
 
-      // Sync enriched data back to Taleemabad (non-fatal)
+      // Sync enriched data back to Gatemint (non-fatal)
       if (customFields) {
         auth.getClient().syncUserProfile(user.id, customFields).catch((err) => {
           console.error('Failed to sync user profile:', err);
@@ -52,12 +52,12 @@ export function createMiddleware(auth: TaleebabadAuth) {
       // Pass user and claims to route handlers via request headers
       // Route handlers will read these via getUser() helper
       const response = NextResponse.next();
-      response.headers.set('x-taleemabad-user', JSON.stringify(user));
-      response.headers.set('x-taleemabad-claims', JSON.stringify(claims));
+      response.headers.set('x-gatemint-user', JSON.stringify(user));
+      response.headers.set('x-gatemint-claims', JSON.stringify(claims));
 
       return response;
     } catch (error) {
-      console.error('Taleemabad middleware error:', error);
+      console.error('Gatemint middleware error:', error);
       // Fail open: on error, continue without user
       return NextResponse.next();
     }
@@ -74,9 +74,9 @@ function extractToken(request: NextRequest, tokenSource: string): string | null 
   }
 
   if (tokenSource === 'cookie') {
-    return request.cookies.get('taleemabad_token')?.value || null;
+    return request.cookies.get('gatemint_token')?.value || null;
   }
 
   // Session-based (cookies in Next.js)
-  return request.cookies.get('taleemabad_token')?.value || null;
+  return request.cookies.get('gatemint_token')?.value || null;
 }

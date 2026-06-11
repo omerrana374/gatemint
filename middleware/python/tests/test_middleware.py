@@ -4,7 +4,7 @@ Tests for TaleebabadMiddleware.
 
 import pytest
 from unittest.mock import AsyncMock
-from taleemabad_auth import (
+from gatemint import (
     VerifyTokenResponse,
     AuthUser,
 )
@@ -153,7 +153,7 @@ async def test_middleware_attaches_user_and_claims(
 @pytest.mark.asyncio
 async def test_token_refresh_flow(test_client, mock_client, test_user):
     """Test automatic token refresh flow."""
-    from taleemabad_auth import TokenPairResponse
+    from gatemint import TokenPairResponse
 
     # First call returns invalid (expired token)
     # Second call (after refresh) returns valid

@@ -21,7 +21,7 @@ jobs:
             set -e
 
             echo "🚀 Navigating to project directory"
-            cd /home/ubuntu/Taleemabad-Auth
+            cd /home/ubuntu/Gatemint-Auth
 
             echo "📥 Pulling latest code"
             git pull origin main

@@ -3,7 +3,7 @@ Tests for HookRegistry.
 """
 
 import pytest
-from taleemabad_auth import HookRegistry
+from gatemint import HookRegistry
 
 
 @pytest.mark.asyncio

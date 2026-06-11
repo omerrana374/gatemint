@@ -6,7 +6,7 @@ import pytest
 import time
 from unittest.mock import MagicMock
 from starlette.requests import Request
-from taleemabad_auth import TokenManager
+from gatemint import TokenManager
 
 
 def test_extract_token_from_header():
@@ -42,7 +42,7 @@ def test_extract_token_from_header_malformed():
 def test_extract_token_from_session():
     """Test extracting token from session."""
     request = MagicMock(spec=Request)
-    request.session = {"taleemabad_token": "session-token-123"}
+    request.session = {"gatemint_token": "session-token-123"}
 
     token = TokenManager.extract_token(request, "session")
 
@@ -163,7 +163,7 @@ def test_store_tokens_in_session():
 
     TokenManager.store_tokens_in_session(request, "access-token-123")
 
-    assert request.session["taleemabad_token"] == "access-token-123"
+    assert request.session["gatemint_token"] == "access-token-123"
 
 
 def test_store_tokens_in_cookies():

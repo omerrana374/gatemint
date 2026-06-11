@@ -50,11 +50,11 @@ class TokenManager:
 
     @staticmethod
     def _extract_from_session(request: Request) -> Optional[str]:
-        """Extract token from session['taleemabad_token']."""
+        """Extract token from session['gatemint_token']."""
         if not hasattr(request, "session"):
             return None
 
-        return request.session.get("taleemabad_token")
+        return request.session.get("gatemint_token")
 
     @staticmethod
     def _extract_from_cookie(request: Request) -> Optional[str]:
@@ -116,7 +116,7 @@ class TokenManager:
     def store_tokens_in_session(request: Request, access_token: str) -> None:
         """Store access token in session."""
         if hasattr(request, "session"):
-            request.session["taleemabad_token"] = access_token
+            request.session["gatemint_token"] = access_token
 
     @staticmethod
     def store_tokens_in_cookies(

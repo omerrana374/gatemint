@@ -10,7 +10,7 @@ import (
 
 	"github.com/golang-jwt/jwt/v5"
 	"github.com/google/uuid"
-	"github.com/orenda/auth-service/internal/domain"
+	"github.com/omerrana374/gatemint/internal/domain"
 )
 
 type jwtService struct {
@@ -146,7 +146,7 @@ func (s *jwtService) generate(claims *domain.TokenClaims, ttl time.Duration) (st
 			Subject:   claims.UserID.String(),
 			IssuedAt:  jwt.NewNumericDate(now),
 			ExpiresAt: jwt.NewNumericDate(now.Add(ttl)),
-			Issuer:    "orenda-auth",
+			Issuer:    "gatemint",
 		},
 	}
 	return jwt.NewWithClaims(jwt.SigningMethodRS256, c).SignedString(s.privateKey)

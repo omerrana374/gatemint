@@ -1,5 +1,5 @@
 """
-Custom exceptions for Taleemabad auth.
+Custom exceptions for Gatemint auth.
 """
 
 
@@ -34,10 +34,10 @@ class HookNotRegisteredError(AuthError):
 
 
 class SyncError(AuthError):
-    """Error syncing user profile with Taleemabad."""
+    """Error syncing user profile with Gatemint."""
     pass
 
 
 class ServiceError(AuthError):
-    """Error communicating with Taleemabad service."""
+    """Error communicating with Gatemint service."""
     pass

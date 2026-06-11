@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { AuthUser, TokenClaims } from './models';
 
 export function getUser(request: NextRequest): AuthUser | null {
-  const userHeader = request.headers.get('x-taleemabad-user');
+  const userHeader = request.headers.get('x-gatemint-user');
   if (!userHeader) {
     return null;
   }
@@ -14,7 +14,7 @@ export function getUser(request: NextRequest): AuthUser | null {
 }
 
 export function getClaims(request: NextRequest): TokenClaims | null {
-  const claimsHeader = request.headers.get('x-taleemabad-claims');
+  const claimsHeader = request.headers.get('x-gatemint-claims');
   if (!claimsHeader) {
     return null;
   }

@@ -5,8 +5,8 @@ import (
 	"time"
 
 	"github.com/google/uuid"
-	"github.com/orenda/auth-service/internal/domain"
-	"github.com/orenda/auth-service/pkg/crypto"
+	"github.com/omerrana374/gatemint/internal/domain"
+	"github.com/omerrana374/gatemint/pkg/crypto"
 	"gorm.io/gorm"
 	"gorm.io/gorm/clause"
 )

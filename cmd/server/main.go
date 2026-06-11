@@ -8,15 +8,15 @@ import (
 	"os"
 
 	"github.com/joho/godotenv"
-	"github.com/orenda/auth-service/internal/config"
-	"github.com/orenda/auth-service/internal/handler"
-	"github.com/orenda/auth-service/internal/middleware"
-	"github.com/orenda/auth-service/internal/repository"
-	"github.com/orenda/auth-service/internal/service"
-	"github.com/orenda/auth-service/pkg/crypto"
-	"github.com/orenda/auth-service/pkg/email"
-	"github.com/orenda/auth-service/pkg/phone"
-	"github.com/orenda/auth-service/pkg/token"
+	"github.com/omerrana374/gatemint/internal/config"
+	"github.com/omerrana374/gatemint/internal/handler"
+	"github.com/omerrana374/gatemint/internal/middleware"
+	"github.com/omerrana374/gatemint/internal/repository"
+	"github.com/omerrana374/gatemint/internal/service"
+	"github.com/omerrana374/gatemint/pkg/crypto"
+	"github.com/omerrana374/gatemint/pkg/email"
+	"github.com/omerrana374/gatemint/pkg/phone"
+	"github.com/omerrana374/gatemint/pkg/token"
 )
 
 func main() {
@@ -172,7 +172,7 @@ func main() {
 	mux.Handle("GET /api/admin/organizations/{id}/users", platformAdmin(http.HandlerFunc(adminHandler.ListOrgUsers)))
 	mux.Handle("POST /api/admin/organizations/{id}/import", serviceOrAdmin(http.HandlerFunc(adminHandler.ImportOrg)))
 
-	// ── Hosted login/signup pages (public — for "Login/Sign up with Taleemabad") ──
+	// ── Hosted login/signup pages (public — for "Login/Sign up with Gatemint") ──
 	mux.HandleFunc("GET /auth/login", hostedAuthHandler.ShowLogin)
 	mux.HandleFunc("GET /auth/signup", hostedAuthHandler.ShowSignup)
 	mux.HandleFunc("POST /auth/login", hostedAuthHandler.ProcessLogin)

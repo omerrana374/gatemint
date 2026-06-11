@@ -6,8 +6,8 @@ import (
 	"net/http"
 
 	"github.com/google/uuid"
-	"github.com/orenda/auth-service/internal/domain"
-	"github.com/orenda/auth-service/internal/middleware"
+	"github.com/omerrana374/gatemint/internal/domain"
+	"github.com/omerrana374/gatemint/internal/middleware"
 )
 
 type UserHandler struct {

@@ -26,16 +26,16 @@ class TaleebabadFlaskExtension:
                 token = self._extract_token()
 
                 if not token:
-                    g.taleemabad_user = None
-                    g.taleemabad_claims = None
+                    g.gatemint_user = None
+                    g.gatemint_claims = None
                     return
 
                 # Verify token
                 verify_response = self.client.verify_token(token)
 
                 if not verify_response.valid or not verify_response.user:
-                    g.taleemabad_user = None
-                    g.taleemabad_claims = None
+                    g.gatemint_user = None
+                    g.gatemint_claims = None
                     return
 
                 user = verify_response.user
@@ -66,13 +66,13 @@ class TaleebabadFlaskExtension:
                     print(f"on_user_verified hook failed: {str(e)}")
 
                 # Attach user and claims to g
-                g.taleemabad_user = user
-                g.taleemabad_claims = claims
+                g.gatemint_user = user
+                g.gatemint_claims = claims
 
             except Exception as e:
-                print(f"Taleemabad extension error: {str(e)}")
-                g.taleemabad_user = None
-                g.taleemabad_claims = None
+                print(f"Gatemint extension error: {str(e)}")
+                g.gatemint_user = None
+                g.gatemint_claims = None
 
     def _extract_token(self) -> str | None:
         token_source = self.auth.config.token_source
@@ -84,8 +84,8 @@ class TaleebabadFlaskExtension:
             return None
 
         if token_source == "cookie":
-            return request.cookies.get('taleemabad_token')
+            return request.cookies.get('gatemint_token')
 
         # Default to session
         from flask import session
-        return session.get('taleemabad_token')
+        return session.get('gatemint_token')

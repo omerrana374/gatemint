@@ -2,7 +2,7 @@
  * migrate-to-auth.js
  *
  * Run this on your Replit to migrate your existing users and roles
- * into the Taleemabad Auth Service.
+ * into the Gatemint.
  *
  * Requirements:
  *   npm install pg node-fetch   (or pg + axios — both work)
@@ -13,7 +13,7 @@
  *   AUTH_ORG_ID=<your-org-uuid> \
  *   node migrate-to-auth.js
  *
- * All three env vars are provided by Taleemabad — do not hardcode them.
+ * All three env vars are provided by Gatemint — do not hardcode them.
  * DATABASE_URL is read from your existing Replit secrets automatically.
  */
 
@@ -36,9 +36,9 @@ const BATCH_SIZE = 200; // users per API call
 if (!AUTH_SERVICE_URL || !AUTH_ADMIN_TOKEN || !AUTH_ORG_ID || !DATABASE_URL) {
   console.error(`
 Missing required environment variables. Set all four:
-  AUTH_SERVICE_URL   — provided by Taleemabad
-  AUTH_ADMIN_TOKEN   — provided by Taleemabad
-  AUTH_ORG_ID        — provided by Taleemabad
+  AUTH_SERVICE_URL   — provided by Gatemint
+  AUTH_ADMIN_TOKEN   — provided by Gatemint
+  AUTH_ORG_ID        — provided by Gatemint
   DATABASE_URL       — already in your Replit secrets
   `);
   process.exit(1);

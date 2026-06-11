@@ -1,11 +1,11 @@
-# Taleemabad Auth — FastAPI Middleware
+# Gatemint Auth — FastAPI Middleware
 
-Zero-auth FastAPI middleware for Taleemabad authentication service. Clients add 1 line of setup, define 1 enrichment hook, and get full authentication with zero auth code.
+Zero-auth FastAPI middleware for Gatemint authentication service. Clients add 1 line of setup, define 1 enrichment hook, and get full authentication with zero auth code.
 
 ## Features
 
 ✅ **Zero Auth Code** — No JWT verification, token refresh, or auth logic in your app  
-✅ **Backend-to-Backend Verification** — Private key never leaves Taleemabad  
+✅ **Backend-to-Backend Verification** — Private key never leaves Gatemint  
 ✅ **Automatic Token Refresh** — Expired tokens automatically refreshed  
 ✅ **Per-Request Enrichment** — Custom fields fetched fresh on every request  
 ✅ **Multi-Tenant Ready** — Built for organizations  
@@ -16,15 +16,15 @@ Zero-auth FastAPI middleware for Taleemabad authentication service. Clients add 
 During initial integration testing, copy the middleware directory into your FastAPI project:
 
 ```bash
-# Copy the taleemabad_auth/ directory to your project
-cp -r /path/to/taleemabad-auth/middleware/python/taleemabad_auth ./
+# Copy the gatemint/ directory to your project
+cp -r /path/to/gatemint/middleware/python/gatemint ./
 ```
 
 Your project structure should look like:
 ```
 your-project/
 ├── main.py
-├── taleemabad_auth/          ← Copy this entire directory
+├── gatemint/          ← Copy this entire directory
 │   ├── __init__.py
 │   ├── models.py
 │   ├── exceptions.py
@@ -37,44 +37,44 @@ your-project/
 
 Then import from your local directory:
 ```python
-from taleemabad_auth import TaleebabadAuth, require_user
+from gatemint import TaleebabadAuth, require_user
 ```
 
 **Future (Phase 4):** After successful integration testing, this will be available on PyPI:
 ```bash
-pip install taleemabad-auth
+pip install gatemint
 ```
 
 ## Quick Start
 
 ### 1. Get Credentials
 
-Contact the Taleemabad team with your organization name. You'll receive:
-- `TALEEMABAD_CLIENT_ID` — your organization UUID
-- `TALEEMABAD_CLIENT_SECRET` — your organization secret
-- `TALEEMABAD_AUTH_SERVICE_URL` — the auth service URL
+Contact the Gatemint team with your organization name. You'll receive:
+- `GATEMINT_CLIENT_ID` — your organization UUID
+- `GATEMINT_CLIENT_SECRET` — your organization secret
+- `GATEMINT_AUTH_SERVICE_URL` — the auth service URL
 
 Store in `.env`:
 ```bash
-TALEEMABAD_CLIENT_ID=your-org-uuid
-TALEEMABAD_CLIENT_SECRET=your-secret
-TALEEMABAD_AUTH_SERVICE_URL=https://auth.taleemabad.com
+GATEMINT_CLIENT_ID=your-org-uuid
+GATEMINT_CLIENT_SECRET=your-secret
+GATEMINT_AUTH_SERVICE_URL=https://auth.gatemint.com
 ```
 
 ### 2. Initialize in Your App
 
 ```python
 from fastapi import FastAPI, Depends
-from taleemabad_auth import TaleebabadAuth, require_user
+from gatemint import TaleebabadAuth, require_user
 import os
 
 app = FastAPI()
 
-# Initialize Taleemabad auth
+# Initialize Gatemint auth
 auth = TaleebabadAuth(
-    auth_service_url=os.getenv("TALEEMABAD_AUTH_SERVICE_URL"),
-    client_id=os.getenv("TALEEMABAD_CLIENT_ID"),
-    client_secret=os.getenv("TALEEMABAD_CLIENT_SECRET"),
+    auth_service_url=os.getenv("GATEMINT_AUTH_SERVICE_URL"),
+    client_id=os.getenv("GATEMINT_CLIENT_ID"),
+    client_secret=os.getenv("GATEMINT_CLIENT_SECRET"),
     token_source="header",  # or "session" or "cookie"
 )
 
@@ -166,7 +166,7 @@ Control where the middleware extracts the access token from:
 auth = TaleebabadAuth(
     token_source="header",      # Authorization: Bearer <token>
     # OR
-    token_source="session",     # request.session['taleemabad_token']
+    token_source="session",     # request.session['gatemint_token']
     # OR
     token_source="cookie",      # request.cookies['access_token']
 )
@@ -242,7 +242,7 @@ pip install -e ".[dev]"
 pytest -v
 
 # With coverage
-pytest --cov=taleemabad_auth tests/
+pytest --cov=gatemint tests/
 ```
 
 Test files:
@@ -258,13 +258,13 @@ Test files:
 pip install -e ".[dev]"
 
 # Format code
-black taleemabad_auth/
+black gatemint/
 
 # Lint
-ruff check taleemabad_auth/
+ruff check gatemint/
 
 # Type check
-mypy taleemabad_auth/
+mypy gatemint/
 ```
 
 ## Under the Hood
@@ -275,7 +275,7 @@ mypy taleemabad_auth/
 2. **Verify Backend-to-Backend** — Calls `/api/verify-token` with client credentials
 3. **Handle Expiry** — If token expired, auto-refreshes via `/api/refresh`
 4. **Enrich with Hook** — Calls your `enrich_user_claims` function
-5. **Sync Data** — Stores enriched data in Taleemabad via `/api/sync-user-profile`
+5. **Sync Data** — Stores enriched data in Gatemint via `/api/sync-user-profile`
 6. **Attach to Request** — Adds `request.state.user` and `request.state.claims`
 
 ### What Your App Doesn't Need
@@ -298,7 +298,7 @@ Main class for initialization.
 
 ```python
 auth = TaleebabadAuth(
-    auth_service_url: str,      # Taleemabad service URL
+    auth_service_url: str,      # Gatemint service URL
     client_id: str,             # Organization UUID
     client_secret: str,         # Organization secret
     token_source: str = "header",  # "header", "session", or "cookie"
@@ -316,7 +316,7 @@ await auth.logout(request)      # Call from logout endpoint
 FastAPI dependency for protecting routes.
 
 ```python
-from taleemabad_auth import require_user
+from gatemint import require_user
 from fastapi import Depends
 
 @app.get("/protected")
@@ -328,7 +328,7 @@ async def protected(user=Depends(require_user)):
 ### Models
 
 ```python
-from taleemabad_auth import AuthUser, TokenClaims
+from gatemint import AuthUser, TokenClaims
 
 # In your route handler:
 @app.get("/me")
@@ -340,9 +340,9 @@ async def get_user(request):
 
 ## Support
 
-- Documentation: [Taleemabad Auth Service](https://github.com/taleemabad/auth-service)
-- Issues: [GitHub Issues](https://github.com/taleemabad/auth-service/issues)
-- Email: dev@taleemabad.com
+- Documentation: [Gatemint](https://github.com/gatemint/auth-service)
+- Issues: [GitHub Issues](https://github.com/gatemint/auth-service/issues)
+- Email: dev@gatemint.com
 
 ## License
 

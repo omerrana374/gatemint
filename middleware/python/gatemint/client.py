@@ -1,5 +1,5 @@
 """
-HTTP client for calling Taleemabad auth service endpoints.
+HTTP client for calling Gatemint auth service endpoints.
 """
 
 import base64
@@ -16,7 +16,7 @@ from .exceptions import ServiceError, UnauthorizedError, InvalidTokenError
 
 
 class TaleebabadAuthClient:
-    """Async HTTP client for Taleemabad auth service."""
+    """Async HTTP client for Gatemint auth service."""
 
     def __init__(self, config: AuthConfig):
         self.config = config

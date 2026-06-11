@@ -1,5 +1,5 @@
 """
-Pydantic data models for Taleemabad auth.
+Pydantic data models for Gatemint auth.
 """
 
 from pydantic import BaseModel, Field
@@ -8,10 +8,10 @@ from datetime import datetime
 
 
 class AuthConfig(BaseModel):
-    """Configuration for Taleemabad Auth Client."""
-    auth_service_url: str = Field(..., description="Base URL of Taleemabad auth service")
-    client_id: str = Field(..., description="Organization UUID (from Taleemabad)")
-    client_secret: str = Field(..., description="Organization secret (from Taleemabad)")
+    """Configuration for Gatemint Auth Client."""
+    auth_service_url: str = Field(..., description="Base URL of Gatemint auth service")
+    client_id: str = Field(..., description="Organization UUID (from Gatemint)")
+    client_secret: str = Field(..., description="Organization secret (from Gatemint)")
     token_source: str = Field(default="header", description="Token source: 'header', 'session', or 'cookie'")
     timeout: int = Field(default=10, description="HTTP request timeout in seconds")
 
@@ -20,7 +20,7 @@ class AuthConfig(BaseModel):
 
 
 class AuthUser(BaseModel):
-    """Core user fields from Taleemabad."""
+    """Core user fields from Gatemint."""
     id: str = Field(..., description="User UUID")
     username: str = Field(..., description="Username")
     email: str = Field(..., description="Email address")
