@@ -1,0 +1,52 @@
+# Environment — never commit real secrets (keep .env.example as the template)
+.env
+.env.*
+*.env
+!.env.example
+
+# RSA keys — never commit; generate locally with scripts/gen_keys.sh
+keys/*.pem
+
+# Go build output
+*.exe
+*.test
+*.out
+dist/
+# Compiled migration binary (built by go build ./scripts/migrate)
+migrate
+# Compiled server binaries — never commit (25MB each)
+/server
+/auth-service
+/bin/
+
+# Python — never commit build artifacts
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+.venv/
+venv/
+
+# Deployment-specific ops scripts (contain live infra creds — never publish)
+scripts/setup_dars_render.py
+scripts/setup_render_database.sql
+
+# Internal build/scaffolding docs — not part of the public project
+CLAUDE.md
+DEFENSE_PROMPT_COMPREHENSIVE.md
+_SOURCE_OF_TRUTH_DO_NOT_MODIFY_/
+docs/AGENT_INTEGRATION_PLAYBOOK.md
+*.docx
+
+# OS / editor noise
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+*.swo

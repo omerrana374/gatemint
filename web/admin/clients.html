@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin — Registered Clients</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: #f5f7fa;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        h1 {
+            font-size: 28px;
+            color: #1a202c;
+        }
+
+        .btn-logout {
+            background: #e53e3e;
+            color: white;
+            border: none;
+            padding: 10px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .btn-logout:hover {
+            background: #c53030;
+        }
+
+        .card {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            padding: 30px;
+        }
+
+        .info-box {
+            background: #eff6ff;
+            border-left: 4px solid #3b82f6;
+            padding: 12px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            font-size: 14px;
+            color: #1e40af;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #667eea;
+        }
+
+        .error {
+            background-color: #fee;
+            color: #c33;
+            border: 1px solid #fcc;
+            border-left: 4px solid #c33;
+            padding: 12px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 40px;
+            color: #718096;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        thead {
+            border-bottom: 2px solid #e2e8f0;
+        }
+
+        th {
+            text-align: left;
+            padding: 12px;
+            font-weight: 600;
+            color: #2d3748;
+            font-size: 14px;
+        }
+
+        td {
+            padding: 12px;
+            border-bottom: 1px solid #e2e8f0;
+            font-size: 14px;
+        }
+
+        tr:hover {
+            background: #f7fafc;
+        }
+
+        .secret-container {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .secret-text {
+            font-family: "Monaco", "Courier New", monospace;
+            color: #2d3748;
+            word-break: break-all;
+            max-width: 300px;
+        }
+
+        .secret-masked {
+            color: #a0aec0;
+        }
+
+        .btn-copy {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 12px;
+            white-space: nowrap;
+            transition: background 0.2s;
+        }
+
+        .btn-copy:hover {
+            background: #764ba2;
+        }
+
+        .btn-copy.copied {
+            background: #48bb78;
+        }
+
+        .btn-toggle {
+            background: #cbd5e0;
+            color: #2d3748;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 12px;
+            white-space: nowrap;
+            transition: background 0.2s;
+        }
+
+        .btn-toggle:hover {
+            background: #a0aec0;
+        }
+
+        .copy-feedback {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: #48bb78;
+            color: white;
+            padding: 12px 16px;
+            border-radius: 8px;
+            font-size: 14px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+            display: none;
+            z-index: 1000;
+        }
+
+        .copy-feedback.show {
+            display: block;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(400px);
+            }
+            to {
+                transform: translateX(0);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Registered Clients</h1>
+            <button class="btn-logout" onclick="logout()">Logout</button>
+        </div>
+
+        <div class="card">
+            <div class="info-box">
+                👤 Logged in as: <strong id="adminEmail"></strong>
+            </div>
+
+            <div class="error" id="errorBox" style="display: none;"></div>
+            <div class="loading" id="loading">Loading clients...</div>
+            <div id="content" style="display: none;">
+                <table id="clientsTable">
+                    <thead>
+                        <tr>
+                            <th>Organization</th>
+                            <th>Client ID</th>
+                            <th>Secret</th>
+                            <th>Registered</th>
+                        </tr>
+                    </thead>
+                    <tbody id="clientsBody"></tbody>
+                </table>
+                <div class="empty" id="emptyState" style="display: none;">
+                    No clients registered yet.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="copy-feedback" id="copyFeedback">✓ Copied to clipboard</div>
+
+    <script>
+        let secretStates = {};
+
+        function getStoredJwt() {
+            const jwt = sessionStorage.getItem("adminJwt");
+            if (!jwt) {
+                window.location.href = "/admin/login.html";
+            }
+            return jwt;
+        }
+
+        async function loadClients() {
+            const jwt = getStoredJwt();
+            const loading = document.getElementById("loading");
+            const content = document.getElementById("content");
+            const errorBox = document.getElementById("errorBox");
+
+            try {
+                const response = await fetch("/api/admin/registered-clients", {
+                    method: "GET",
+                    headers: { "Authorization": `Bearer ${jwt}` }
+                });
+
+                if (response.status === 401) {
+                    // Token expired or invalid
+                    sessionStorage.removeItem("adminJwt");
+                    window.location.href = "/admin/login.html";
+                    return;
+                }
+
+                if (!response.ok) {
+                    throw new Error(`Failed to load clients: ${response.status}`);
+                }
+
+                const data = await response.json();
+
+                if (data.length === 0) {
+                    document.getElementById("emptyState").style.display = "block";
+                    document.getElementById("clientsTable").style.display = "none";
+                } else {
+                    renderClients(data);
+                }
+
+                loading.style.display = "none";
+                content.style.display = "block";
+            } catch (err) {
+                errorBox.textContent = err.message;
+                errorBox.style.display = "block";
+                loading.style.display = "none";
+                content.style.display = "block";
+            }
+        }
+
+        function renderClients(clients) {
+            const tbody = document.getElementById("clientsBody");
+            tbody.innerHTML = "";
+
+            clients.forEach((org) => {
+                const row = document.createElement("tr");
+                const secretId = `secret-${org.id}`;
+
+                secretStates[secretId] = { masked: true, full: org.client_secret };
+
+                let secretDisplay = "••••••••••••••••";
+                if (!org.has_secret) {
+                    secretDisplay = "<em style='color: #a0aec0;'>Not generated</em>";
+                }
+
+                row.innerHTML = `
+                    <td><strong>${org.name || org.display_name}</strong></td>
+                    <td>
+                        <div class="secret-container">
+                            <span class="secret-text" style="font-size: 12px;">${org.id}</span>
+                            <button class="btn-copy" onclick="copyToClipboard('${org.id}')">Copy ID</button>
+                        </div>
+                    </td>
+                    <td>
+                        <div class="secret-container">
+                            <span class="secret-text secret-masked" id="${secretId}">${secretDisplay}</span>
+                            ${org.has_secret ? `
+                                <button class="btn-toggle" onclick="toggleSecret('${secretId}')">Show</button>
+                                <button class="btn-copy" onclick="copyToClipboard('${secretId}')">Copy</button>
+                            ` : ''}
+                        </div>
+                    </td>
+                    <td>${new Date(org.created_at).toLocaleDateString()}</td>
+                `;
+
+                tbody.appendChild(row);
+            });
+        }
+
+        function toggleSecret(secretId) {
+            const state = secretStates[secretId];
+            if (!state) return;
+
+            const element = document.getElementById(secretId);
+            const btn = event.target;
+
+            if (state.masked) {
+                element.textContent = state.full;
+                element.classList.remove("secret-masked");
+                btn.textContent = "Hide";
+            } else {
+                element.textContent = "••••••••••••••••";
+                element.classList.add("secret-masked");
+                btn.textContent = "Show";
+            }
+
+            state.masked = !state.masked;
+        }
+
+        function copyToClipboard(text) {
+            const state = secretStates[text];
+            const valueToCopy = state ? state.full : text;
+
+            navigator.clipboard.writeText(valueToCopy).then(() => {
+                const feedback = document.getElementById("copyFeedback");
+                feedback.classList.add("show");
+                setTimeout(() => feedback.classList.remove("show"), 2000);
+            }).catch(() => {
+                alert("Failed to copy");
+            });
+        }
+
+        function logout() {
+            sessionStorage.removeItem("adminJwt");
+            window.location.href = "/admin/login.html";
+        }
+
+        // Initialize
+        loadClients();
+    </script>
+</body>
+</html>

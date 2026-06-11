@@ -1,0 +1,44 @@
+name: Deploy Auth Service
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Deploy to Server via SSH
+        uses: appleboy/ssh-action@v1.0.3
+        with:
+          host: ${{ secrets.SSH_IP }}
+          username: ${{ secrets.SSH_USERNAME }}
+          key: ${{ secrets.SSH_KEY }}
+          port: ${{ secrets.SSH_PORT }}
+          script: |
+            set -e
+
+            echo "🚀 Navigating to project directory"
+            cd /home/ubuntu/Taleemabad-Auth
+
+            echo "📥 Pulling latest code"
+            git pull origin main
+
+            echo "🛑 Stopping containers"
+            sudo docker-compose down
+
+            echo "🔨 Rebuilding images (no cache)"
+            sudo docker-compose build --no-cache
+
+            echo "▶️ Starting containers"
+            sudo docker-compose up -d
+
+            echo "🧹 Cleaning unused Docker images"
+            sudo docker image prune -af
+
+            echo "🧹 Cleaning unused Docker volumes"
+            sudo docker volume prune -f
+
+            echo "✅ Deployment completed successfully"

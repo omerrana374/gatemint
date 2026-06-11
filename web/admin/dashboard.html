@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Auth Admin — Organizations</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>body { font-family: 'Inter', sans-serif; }</style>
+</head>
+<body class="min-h-screen bg-gray-950 text-white">
+
+  <!-- Header -->
+  <header class="border-b border-gray-800 bg-gray-900">
+    <div class="max-w-6xl mx-auto px-6 py-4 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-8 h-8 rounded-lg bg-indigo-600 flex items-center justify-center">
+          <svg class="w-4 h-4 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+              d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+          </svg>
+        </div>
+        <span class="font-bold text-white">Auth Admin</span>
+        <span class="text-gray-600">/</span>
+        <span class="text-gray-400 text-sm">Organizations</span>
+      </div>
+      <div class="flex items-center gap-4">
+        <span class="text-sm text-gray-400">Signed in as <span id="adminName" class="text-white font-medium"></span></span>
+        <button id="logoutBtn"
+          class="text-sm text-gray-400 hover:text-white transition-colors px-3 py-1.5 rounded-lg hover:bg-gray-800">
+          Sign out
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-6 py-8">
+    <!-- Stats bar -->
+    <div class="grid grid-cols-3 gap-4 mb-8">
+      <div class="bg-gray-900 border border-gray-800 rounded-xl p-5">
+        <p class="text-xs text-gray-500 uppercase tracking-wider mb-1">Organizations</p>
+        <p id="statOrgs" class="text-3xl font-bold text-white">—</p>
+      </div>
+      <div class="bg-gray-900 border border-gray-800 rounded-xl p-5">
+        <p class="text-xs text-gray-500 uppercase tracking-wider mb-1">Total Users</p>
+        <p id="statUsers" class="text-3xl font-bold text-white">—</p>
+      </div>
+      <div class="bg-gray-900 border border-gray-800 rounded-xl p-5">
+        <p class="text-xs text-gray-500 uppercase tracking-wider mb-1">Active Orgs</p>
+        <p id="statActive" class="text-3xl font-bold text-white">—</p>
+      </div>
+    </div>
+
+    <!-- Org list -->
+    <div class="bg-gray-900 border border-gray-800 rounded-2xl overflow-hidden">
+      <div class="px-6 py-4 border-b border-gray-800 flex items-center justify-between">
+        <h2 class="font-semibold text-white">All Organizations</h2>
+        <input id="search" type="text" placeholder="Search…"
+          class="bg-gray-800 border border-gray-700 text-white text-sm rounded-lg px-3 py-1.5 w-52
+                 placeholder-gray-600 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+      </div>
+
+      <!-- Loading -->
+      <div id="loading" class="flex items-center justify-center py-16">
+        <div class="w-6 h-6 border-2 border-indigo-500 border-t-transparent rounded-full animate-spin"></div>
+      </div>
+
+      <!-- Error -->
+      <div id="fetchError" class="hidden px-6 py-8 text-center text-red-400 text-sm"></div>
+
+      <!-- Table -->
+      <div id="tableWrap" class="hidden overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead>
+            <tr class="border-b border-gray-800 text-xs text-gray-500 uppercase tracking-wider">
+              <th class="text-left px-6 py-3">Organization</th>
+              <th class="text-left px-6 py-3">Status</th>
+              <th class="text-left px-6 py-3">Users</th>
+              <th class="text-left px-6 py-3">Created</th>
+              <th class="px-6 py-3"></th>
+            </tr>
+          </thead>
+          <tbody id="orgTable"></tbody>
+        </table>
+      </div>
+
+      <div id="emptyState" class="hidden px-6 py-16 text-center text-gray-600 text-sm">No organizations yet.</div>
+    </div>
+  </main>
+
+  <script>
+    const token = localStorage.getItem('adminToken');
+    if (!token) { window.location.href = '/admin/index.html'; }
+
+    document.getElementById('adminName').textContent = localStorage.getItem('adminName') || 'Admin';
+    document.getElementById('logoutBtn').addEventListener('click', () => {
+      localStorage.clear();
+      window.location.href = '/admin/index.html';
+    });
+
+    let allOrgs = [];
+
+    async function loadOrgs() {
+      try {
+        const res = await fetch('/api/admin/organizations', {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        if (res.status === 401) { localStorage.clear(); window.location.href = '/admin/index.html'; return; }
+        if (!res.ok) throw new Error('Failed to load organizations');
+
+        allOrgs = await res.json();
+        render(allOrgs);
+      } catch (e) {
+        document.getElementById('loading').classList.add('hidden');
+        const el = document.getElementById('fetchError');
+        el.textContent = e.message;
+        el.classList.remove('hidden');
+      }
+    }
+
+    function render(orgs) {
+      document.getElementById('loading').classList.add('hidden');
+
+      const totalUsers = orgs.reduce((s, o) => s + (o.userCount || 0), 0);
+      const activeCount = orgs.filter(o => o.isActive).length;
+      document.getElementById('statOrgs').textContent = orgs.length;
+      document.getElementById('statUsers').textContent = totalUsers;
+      document.getElementById('statActive').textContent = activeCount;
+
+      if (!orgs.length) {
+        document.getElementById('emptyState').classList.remove('hidden');
+        return;
+      }
+
+      document.getElementById('tableWrap').classList.remove('hidden');
+      const tbody = document.getElementById('orgTable');
+      tbody.innerHTML = orgs.map(org => `
+        <tr class="border-b border-gray-800/60 hover:bg-gray-800/40 transition-colors cursor-pointer"
+            onclick="window.location.href='/admin/org.html?id=${org.id}'">
+          <td class="px-6 py-4">
+            <div class="flex items-center gap-3">
+              <div class="w-8 h-8 rounded-lg bg-gray-800 border border-gray-700 flex items-center justify-center text-xs font-bold text-gray-300">
+                ${(org.displayName || org.name).charAt(0).toUpperCase()}
+              </div>
+              <div>
+                <p class="font-medium text-white">${org.displayName || org.name}</p>
+                ${org.displayName && org.displayName !== org.name ? `<p class="text-xs text-gray-500">${org.name}</p>` : ''}
+              </div>
+            </div>
+          </td>
+          <td class="px-6 py-4">
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-medium
+              ${org.isActive ? 'bg-green-900/50 text-green-400 border border-green-800' : 'bg-gray-800 text-gray-500 border border-gray-700'}">
+              <span class="w-1.5 h-1.5 rounded-full ${org.isActive ? 'bg-green-400' : 'bg-gray-500'}"></span>
+              ${org.isActive ? 'Active' : 'Inactive'}
+            </span>
+          </td>
+          <td class="px-6 py-4 text-gray-300 font-medium">${org.userCount ?? 0}</td>
+          <td class="px-6 py-4 text-gray-500 text-xs">${new Date(org.createdAt).toLocaleDateString('en-US', { year:'numeric', month:'short', day:'numeric' })}</td>
+          <td class="px-6 py-4 text-right">
+            <span class="text-indigo-400 text-xs hover:text-indigo-300">View users →</span>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    document.getElementById('search').addEventListener('input', (e) => {
+      const q = e.target.value.toLowerCase();
+      render(q ? allOrgs.filter(o => o.name.toLowerCase().includes(q) || (o.displayName || '').toLowerCase().includes(q)) : allOrgs);
+    });
+
+    loadOrgs();
+  </script>
+</body>
+</html>

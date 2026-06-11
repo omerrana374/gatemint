@@ -1,0 +1,20 @@
+# Secrets — never bake into image
+.env
+*.env
+# keys/ — needed for cloud deployment (Render, Fly, etc)
+
+# Git history — not needed in build context
+.git/
+.gitignore
+
+# Docs and scripts — not needed in the running image
+docs/
+scripts/
+migrate
+
+# Editor noise
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store

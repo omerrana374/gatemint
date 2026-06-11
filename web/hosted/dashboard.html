@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Your API Keys - Taleemabad</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: #f5f7fa;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        .header {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            margin-bottom: 30px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+        }
+        .header h1 {
+            font-size: 28px;
+            color: #333;
+            margin-bottom: 10px;
+        }
+        .header p {
+            color: #666;
+            font-size: 15px;
+        }
+        .loading {
+            text-align: center;
+            padding: 40px;
+            color: #999;
+        }
+        .error {
+            background: #fee;
+            color: #c33;
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            border-left: 4px solid #c33;
+        }
+        .success {
+            background: #efe;
+            color: #2d5016;
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            border-left: 4px solid #22c55e;
+        }
+        .key-card {
+            background: white;
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+        }
+        .key-card h3 {
+            font-size: 14px;
+            color: #666;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 12px;
+            font-weight: 600;
+        }
+        .key-field {
+            display: flex;
+            align-items: center;
+            background: #f9fafb;
+            border: 1px solid #e5e7eb;
+            border-radius: 6px;
+            padding: 12px 15px;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            word-break: break-all;
+            position: relative;
+        }
+        .key-field input {
+            flex: 1;
+            border: none;
+            background: transparent;
+            font-family: inherit;
+            font-size: inherit;
+            padding: 0;
+            color: #333;
+        }
+        .key-field input:focus {
+            outline: none;
+        }
+        .copy-btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 4px;
+            font-size: 12px;
+            cursor: pointer;
+            margin-left: 10px;
+            transition: background 0.2s;
+            white-space: nowrap;
+        }
+        .copy-btn:hover {
+            background: #764ba2;
+        }
+        .copy-btn.copied {
+            background: #22c55e;
+        }
+        .callback-form {
+            display: flex;
+            gap: 10px;
+            align-items: flex-end;
+        }
+        .callback-form input {
+            flex: 1;
+            border: 1px solid #e5e7eb;
+            border-radius: 6px;
+            padding: 10px 12px;
+            font-size: 13px;
+            font-family: 'Courier New', monospace;
+        }
+        .callback-form input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        .save-btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            font-size: 13px;
+            cursor: pointer;
+            transition: background 0.2s;
+            white-space: nowrap;
+        }
+        .save-btn:hover {
+            background: #764ba2;
+        }
+        .save-btn.saving {
+            background: #999;
+            cursor: not-allowed;
+        }
+        .info-box {
+            background: #f0f9ff;
+            border-left: 4px solid #06b6d4;
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+            font-size: 13px;
+            color: #0c4a6e;
+            line-height: 1.6;
+        }
+        .next-steps {
+            background: #eff6ff;
+            border-left: 4px solid #3b82f6;
+            padding: 20px;
+            border-radius: 6px;
+            margin-top: 30px;
+        }
+        .next-steps h3 {
+            color: #1e40af;
+            margin-bottom: 15px;
+            font-size: 16px;
+        }
+        .next-steps ol {
+            margin-left: 20px;
+            color: #1e40af;
+            line-height: 1.8;
+        }
+        .next-steps ol li {
+            margin-bottom: 10px;
+        }
+        .next-steps a {
+            color: #2563eb;
+            text-decoration: none;
+            font-weight: 600;
+        }
+        .next-steps a:hover {
+            text-decoration: underline;
+        }
+        .logout-link {
+            text-align: right;
+            margin-top: 30px;
+        }
+        .logout-link a {
+            color: #667eea;
+            text-decoration: none;
+            font-size: 14px;
+        }
+        .logout-link a:hover {
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🔑 Your API Keys</h1>
+            <p>Use these credentials to integrate Taleemabad into your application</p>
+        </div>
+
+        <div id="content">
+            <div class="loading">Loading your credentials...</div>
+        </div>
+    </div>
+
+    <script>
+        async function loadKeys() {
+            try {
+                const res = await fetch('/api/dashboard/keys');
+
+                if (!res.ok) {
+                    if (res.status === 401) {
+                        window.location.href = '/dashboard/login';
+                        return;
+                    }
+                    throw new Error('Failed to load keys');
+                }
+
+                const data = await res.json();
+                renderKeys(data);
+            } catch (err) {
+                document.getElementById('content').innerHTML = `
+                    <div class="error">Error loading your credentials. Please try <a href="/dashboard/login">logging in again</a>.</div>
+                `;
+            }
+        }
+
+        function renderKeys(keys) {
+            const html = `
+                <div class="info-box">
+                    💡 <strong>Client Secret was shown once at registration.</strong> It is not stored or retrievable. If you lost it, contact support to generate a new one.
+                </div>
+
+                <div class="key-card">
+                    <h3>Client ID</h3>
+                    <div class="key-field">
+                        <input type="text" value="${keys.client_id}" readonly>
+                        <button class="copy-btn" onclick="copyToClipboard('${keys.client_id}')">Copy</button>
+                    </div>
+                </div>
+
+                <div class="key-card">
+                    <h3>Callback URL</h3>
+                    <p style="font-size: 12px; color: #666; margin-bottom: 12px;">Where Taleemabad redirects users after login/signup. Must be HTTPS.</p>
+                    <div class="callback-form">
+                        <input type="text" id="callback-input" placeholder="https://yourdomain.com/auth/callback" value="${keys.callback_url || ''}">
+                        <button class="save-btn" onclick="saveCallbackURL()">Save</button>
+                    </div>
+                </div>
+
+                <div class="next-steps">
+                    <h3>Next Steps</h3>
+                    <ol>
+                        <li>Copy your <strong>Client ID</strong> above</li>
+                        <li>Save it in your <code>.env</code> file (your Client Secret was shown at registration)</li>
+                        <li>Set your <strong>Callback URL</strong> above (the URL where users are redirected after login)</li>
+                        <li>Follow the <a href="https://github.com/taleemabad/auth-service/blob/main/docs/CLIENT_INTEGRATION_GUIDE.md" target="_blank">CLIENT_INTEGRATION_GUIDE.md</a> to integrate the middleware</li>
+                    </ol>
+                </div>
+
+                <div class="logout-link">
+                    <a href="/api/logout">Logout</a>
+                </div>
+            `;
+
+            document.getElementById('content').innerHTML = html;
+        }
+
+        async function saveCallbackURL() {
+            const url = document.getElementById('callback-input').value.trim();
+            const btn = event.target;
+
+            if (!url) {
+                alert('Please enter a callback URL');
+                return;
+            }
+
+            if (!url.startsWith('https://')) {
+                alert('Callback URL must start with https://');
+                return;
+            }
+
+            btn.classList.add('saving');
+            btn.disabled = true;
+            btn.textContent = 'Saving...';
+
+            try {
+                const res = await fetch('/api/dashboard/callback-url', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ callback_url: url })
+                });
+
+                if (!res.ok) {
+                    throw new Error('Failed to save callback URL');
+                }
+
+                // Show success message
+                const content = document.getElementById('content');
+                const msg = document.createElement('div');
+                msg.className = 'success';
+                msg.textContent = '✓ Callback URL saved successfully!';
+                content.insertBefore(msg, content.firstChild);
+
+                setTimeout(() => msg.remove(), 3000);
+            } catch (err) {
+                alert('Error saving callback URL: ' + err.message);
+            } finally {
+                btn.classList.remove('saving');
+                btn.disabled = false;
+                btn.textContent = 'Save';
+            }
+        }
+
+        function copyToClipboard(text) {
+            navigator.clipboard.writeText(text).then(() => {
+                const btn = event.target;
+                const originalText = btn.textContent;
+                btn.textContent = '✓ Copied!';
+                btn.classList.add('copied');
+                setTimeout(() => {
+                    btn.textContent = originalText;
+                    btn.classList.remove('copied');
+                }, 2000);
+            });
+        }
+
+        // Load keys on page load
+        loadKeys();
+    </script>
+</body>
+</html>
